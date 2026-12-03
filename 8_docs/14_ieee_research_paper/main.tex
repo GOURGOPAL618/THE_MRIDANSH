@@ -1,0 +1,421 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% Standard Overleaf & arXiv safe packages (microtype intentionally omitted)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{placeins}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{passgray}{gray}{0.78}
+\definecolor{partgray}{gray}{0.88}
+\definecolor{jccblue}{RGB}{20,80,150}
+\definecolor{jccgreen}{RGB}{20,130,75}
+\definecolor{jcccyan}{RGB}{230,242,255}
+\definecolor{jccmint}{RGB}{232,248,238}
+
+\hypersetup{
+    pdftitle={THE MRIDANSH: A Physics-Guided Earth Observation Digital Twin for Vadose Zone Hydrodynamics and Terramechanics},
+    pdfauthor={Gouragopal Mohapatra},
+    pdfsubject={Remote Sensing, DO-178C Verification, Physics-Informed Neural Networks, Vadose Hydrology, Terramechanics},
+    pdfkeywords={Sentinel-1 SAR, DO-178C, Physics-Informed Neural Networks, Richards Equation, Ensemble Kalman Filter, Precision Agronomy, Terramechanics}
+}
+
+\begin{document}
+
+\title{THE MRIDANSH: A Physics-Guided Earth Observation Digital Twin for Vadose Zone Hydrodynamics and Terramechanics}
+
+\author{\IEEEauthorblockN{Gouragopal Mohapatra}
+\IEEEauthorblockA{\textit{Independent Researcher, Jagannath Command Center (CAMPUS 2 - RS-SDA Division)}\\
+Balasore, Odisha 756001, India\\
+Email: \href{mailto:ggmohapatra.info.2007@gmail.com}{ggmohapatra.info.2007@gmail.com} \quad | \quad ORCID: \href{https://orcid.org/0009-0004-5455-4591}{0009-0004-5455-4591}}
+}
+
+\maketitle
+
+\begin{abstract}
+Operational soil monitoring from spaceborne remote sensing faces two persistent bottlenecks: optical sensors suffer total information loss under monsoonal cloud cover, while C-band Synthetic Aperture Radar (SAR) directly interrogates only the top $0$--$5\text{ cm}$ skin layer, leaving subsurface root-zone hydrodynamics and geotechnical bearing states unobservable. Furthermore, most data-driven Earth observation pipelines lack deterministic software assurance, risking silent numerical divergence or mass-conservation violations during safety-critical agricultural and civil operations. This paper presents \textbf{THE MRIDANSH} and its monolithic physics-guided core \textbf{AETHER-MRID1607X}, an aerospace-verified Earth observation digital twin engineered under RTCA DO-178C Level-A deterministic principles. The framework unifies multi-modal satellite telemetry (Sentinel-1 SAR, Sentinel-2 MSI, Landsat-9, ISRO Bhuvan, SRTM DEM, and ERA5) with 1D/2D nonlinear Richards partial differential equation (PDE) physics, Physics-Informed Neural Networks (PINNs), Bayesian Ensemble Kalman Filtering (EnKF), and split-conformal uncertainty quantification at $10\text{ m}$ spatial resolution. By coupling one mass-conserving vadose state core to two downstream domain translators, the system simultaneously delivers: (1) FAO-56 dual-crop-coefficient Variable-Rate Irrigation (VRI) advisories enforcing the complementary stress identity $K_s + \text{CWSI} \equiv 1.000000$, and (2) Eurocode~7 Meyerhof bearing capacity and Bekker mud-rutting terramechanics with mandatory safety-factor lockouts ($\text{FS} \ge 1.30$). Demonstrated in a coastal Odisha operational case study and verified across a $63$-suite software audit ($426/426$ formal contracts passed, $0$ failures) and a $1,000$-trial Planetary Monte Carlo stress campaign (\texttt{PMC-1000}), the engine achieves $100.0\%$ invariant qualification, zero Richards mass-conservation drift ($0.000000\text{ m}^3/\text{m}^3$), and bounded Kalman covariance conditioning ($\kappa_{\max} = 1709.03 \ll 10^6$).
+\end{abstract}
+
+\begin{IEEEkeywords}
+DO-178C software assurance, Ensemble Kalman Filter (EnKF), Physics-Informed Neural Networks (PINNs), precision agronomy, Richards equation, Sentinel-1 SAR, soil moisture, terramechanics, vadose zone hydrology.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{ccurate}, spatially continuous estimation of vadose-zone soil moisture $\theta(z,t)$ is foundational to both agricultural water security and civil geotechnical safety. In monsoon-dominated coastal basins such as northern Odisha, India, smallholder farmers (\emph{Kisan}) and rural infrastructure operators face rapid hydro-climatic swings: intense pre-monsoon desiccation that induces irreversible crop water stress, followed by cyclonic cloudbursts that saturate coastal clays, trigger planar slope failures, and immobilize heavy agricultural machinery.
+
+Conventional spaceborne soil monitoring pipelines exhibit three structural limitations that prevent reliable deployment in safety-critical field operations:
+\begin{enumerate}
+    \item \textbf{Optical Cloud Blindness:} Multispectral constellations such as Copernicus Sentinel-2 MSI~\cite{drusch2012sentinel} provide high-resolution vegetation and moisture indices (NDVI, NDWI) under clear skies, yet experience $80\%$--$100\%$ data dropout during peak monsoonal cloud cover---precisely when flood, liquefaction, and trafficability hazards peak.
+    \item \textbf{Shallow Microwave Penetration:} Spaceborne C-band SAR systems such as Sentinel-1~\cite{torres2012gmes} penetrate clouds day and night, but their dielectric sensitivity ($5.405\text{ GHz}$, $\lambda \approx 5.6\text{ cm}$)~\cite{ulaby1986microwave,topp1980electromagnetic} is physically restricted to the top $0$--$5\text{ cm}$ soil skin depth, leaving deeper root-zone profiles ($5$--$100\text{ cm}$) unobservable without physical vertical coupling.
+    \item \textbf{Lack of Deterministic Software Assurance:} Purely empirical black-box machine learning models frequently violate mass conservation, emit non-finite (\texttt{NaN}/\texttt{Inf}) states under out-of-distribution weather, and lack the formal contract verification expected of safety-critical systems under airborne standards such as RTCA DO-178C and DO-331~\cite{rtca2011do178c,rtca2011do331}.
+\end{enumerate}
+
+To address these gaps, we engineered \textbf{THE MRIDANSH} powered by the \textbf{AETHER-MRID1607X} computational core~\cite{mohapatra2026mridansh}. Rather than training unconstrained regressors, our architecture embeds the nonlinear Richards PDE~\cite{richards1931capillary} and Mualem--van Genuchten soil water retention curves (SWRC)~\cite{mualem1976new,vangenuchten1980closed} directly into a differentiable PINN surrogate~\cite{raissi2019physics}, coupled with an EnKF assimilation loop~\cite{evensen2003ensemble} and split-conformal prediction intervals~\cite{vovk2005algorithmic,romano2019conformalized}. Guided by a lean, automated verification lifecycle inspired by DO-178C Level-A principles, we designed the system with two primary engineering goals:
+\begin{enumerate}
+    \item Enforce strict physical conservation laws, extreme-float boundary guardrails, and sub-millisecond inference latency across a single unified $10\text{ m}$ UTM spatial pipeline.
+    \item Couple the resulting vadose state tensor via non-bypassable data contracts to dual operational translators: precision Variable-Rate Irrigation (VRI)~\cite{allen1998crop} and Meyerhof--Bekker terramechanics~\cite{meyerhof1963some,bekker1969introduction,cen2004eurocode7}.
+\end{enumerate}
+
+This paper is structured as follows. Section~II describes the objective selection concept and multi-modal telemetry ingestion. Section~III presents the \texttt{AETHER-MRID1607X} system architecture, mathematical formulations, and automated verification workflow. Section~IV details the level of verification compliance achieved relative to DO-178C principles. Section~V presents the coastal Odisha operational case study and the $1,000$-trial Planetary Monte Carlo (\texttt{PMC-1000}) campaign. Section~VI discusses physical limitations and future horizons, and conclusions are given in Section~VII.
+
+\section{Objectives Selection Concept and Multi-Modal Telemetry}
+
+\subsection{Verification Objectives Selection Criteria}
+Following lean safety-critical software engineering practices~\cite{rtca2011do178c,rtca2011do331}, we selected and formalized deterministic verification contracts across all software modules based on three criteria:
+\begin{itemize}
+    \item \textbf{Physical \& Safety Importance:} Invariants whose violation causes catastrophic field errors---such as Richards mass drift, non-finite covariance matrices, or falsified bearing safety factors ($\text{FS} < 1.30$)---receive maximum Level-A verification rigor.
+    \item \textbf{Level of Automation:} Requirements, PDE residuals, tensor shapes, and latency SLAs are verified automatically via a deterministic \texttt{pytest} harness (\texttt{run\_full\_system\_test\_audit.py}) executed prior to every release lock.
+    \item \textbf{Artifact Reusability:} Harmonized spatial tensors, Cloud-Optimized GeoTIFF (COG) schemas, and domain-translator contracts are decoupled via strict interfaces so the core physics engine serves multiple downstream domains without modification.
+\end{itemize}
+
+Fig.~\ref{fig:compliance_grid} summarizes the verification compliance achieved across the six engineering domains and eight invariant categories in the \texttt{v1.0.0-TRL7-OPERATIONAL} baseline.
+
+\begin{figure}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{r|c|c|c|c|c|c|c|c|}
+\multicolumn{1}{c}{} & \multicolumn{1}{c}{\textbf{1}} & \multicolumn{1}{c}{\textbf{2}} & \multicolumn{1}{c}{\textbf{3}} & \multicolumn{1}{c}{\textbf{4}} & \multicolumn{1}{c}{\textbf{5}} & \multicolumn{1}{c}{\textbf{6}} & \multicolumn{1}{c}{\textbf{7}} & \multicolumn{1}{c}{\textbf{8}} \\
+\cline{2-9}
+\textbf{D1: Core Physics} & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F \\
+\cline{2-9}
+\textbf{D2: Translators} & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & NA \\
+\cline{2-9}
+\textbf{D3: Data Pipeline} & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & NA & NA \\
+\cline{2-9}
+\textbf{D4: GIS Cockpit} & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{partgray}P & NA & NA \\
+\cline{2-9}
+\textbf{D5: Notebooks 01--12} & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F \\
+\cline{2-9}
+\textbf{D6: Integration} & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & \cellcolor{passgray}F & NA \\
+\cline{2-9}
+\end{tabular}
+
+\vspace{4pt}
+\parbox{\columnwidth}{\scriptsize
+\textbf{Columns:} 1: Shape/CRS, 2: Finite Guard, 3: Conservation, 4: Autograd/EnKF, 5: Latency SLA, 6: Cloud Failover, 7: Domain Safety, 8: SHA-256 Lock\\[2pt]
+\textbf{Legend:} \colorbox{passgray}{F} Full automated compliance \quad \colorbox{partgray}{P} Partial (UI check) \quad NA Not applicable
+}
+\caption{DO-178C-inspired verification compliance summary across all six engineering domains (D1--D6) of \textbf{THE MRIDANSH} (\texttt{63/63} suites, \texttt{426/426} contracts).}
+\label{fig:compliance_grid}
+\end{figure}
+
+\subsection{Multi-Modal Spaceborne Telemetry Harmonization}
+The ingestion pipeline co-registers five complementary Earth observation and geophysical data streams onto a unified $10\text{ m}$ UTM grid (\texttt{EPSG:32645}):
+\begin{itemize}
+    \item \textbf{Copernicus Sentinel-1A/B GRD (C-band SAR):} Dual-polarization backscatter ($\sigma_{VV}^0, \sigma_{VH}^0$ in dB) processed with Refined Lee speckle filtering and incidence-angle normalization, providing all-weather surface dielectric sensitivity~\cite{torres2012gmes,attema1978vegetation}.
+    \item \textbf{Copernicus Sentinel-2 L2A \& Landsat-9:} Multispectral optical bands yielding NDVI, NDWI, fractional vegetation cover $f_c$ via Gutman--Ignatov scaling~\cite{gutman1998derivation}, and sigmoidal rooting depth $Z_r(f_c)$.
+    \item \textbf{ISRO Bhuvan \& SRTM $30\text{ m}$ DEM:} Surface elevation $z$, Horn 2D terrain slope $\beta$, and Beven--Kirkby Topographic Wetness Index ($\text{TWI} \in [2.0, 20.0]$)~\cite{farr2007shuttle,beven1979physically}.
+    \item \textbf{ERA5 Agrometeorological Reanalysis:} Daily precipitation $P$ ($\text{mm/d}$) and FAO-56 reference evapotranspiration $ET_0$ ($\text{mm/d}$)~\cite{hersbach2020era5}.
+    \item \textbf{Saxton--Rawls Pedotransfer Priors:} USDA soil texture mappings generating residual moisture $\theta_r$, saturated porosity $\theta_s$, and saturated hydraulic conductivity $K_s$~\cite{saxton2006soil}.
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm and 0.7cm,
+    box/.style={rectangle, draw=jccblue, fill=jcccyan, thick, rounded corners=3pt, minimum width=2.3cm, minimum height=1.0cm, align=center, font=\scriptsize\bfseries},
+    vbox/.style={rectangle, draw=jccgreen, fill=jccmint, thick, rounded corners=3pt, minimum width=2.3cm, minimum height=1.0cm, align=center, font=\scriptsize\bfseries},
+    sbox/.style={rectangle, draw=black!70, fill=white, thick, rounded corners=2pt, minimum width=2.1cm, minimum height=0.75cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2mm]}, thick, draw=black!80}
+]
+% Top Row: Data & Core Development
+\node[box] (ingest) {Multi-Modal Ingestion\\S1 SAR, S2, DEM, ERA5};
+\node[box, right=of ingest] (harmonize) {10m UTM Harmonizer\\EPSG:32645 Bundles};
+\node[box, right=of harmonize] (pinn) {AETHER-MRID1607X\\Richards PINN + SWRC};
+\node[box, right=of pinn] (enkf) {EnKF Assimilator\\+ Conformal 2$\sigma$};
+\node[box, right=of enkf] (router) {Domain Integration\\Contract Router};
+
+% Bottom Row: Translators & Verification
+\node[vbox, below=1.1cm of harmonize] (audit) {Century Audit Harness\\63 Suites / 426 Tests};
+\node[vbox, below=1.1cm of pinn] (pmc) {PMC-1000 Stress Test\\4 Quadrants (1000 Runs)};
+\node[sbox, below=1.1cm of enkf] (agro) {\textbf{Agronomy Translator}\\FAO-56 VRI \& CWSI};
+\node[sbox, below=1.1cm of router] (civil) {\textbf{Civil Translator}\\Meyerhof \& Bekker};
+\node[sbox, left=of audit] (cog) {\textbf{Production COGs}\\7-Layer 10m Rasters};
+
+% Arrows
+\draw[arr] (ingest) -- (harmonize);
+\draw[arr] (harmonize) -- (pinn);
+\draw[arr] (pinn) -- (enkf);
+\draw[arr] (enkf) -- (router);
+\draw[arr] (router) -- (civil);
+\draw[arr] (router) -- (agro);
+\draw[arr, dashed] (pinn) -- (pmc);
+\draw[arr, dashed] (harmonize) -- (audit);
+\draw[arr] (agro.south) -- ++(0,-0.28) -| (cog.south);
+\draw[arr] (audit) -- (cog);
+
+% Group Frames
+\begin{scope}[on background layer]
+    \node[draw=jccblue!60, dashed, rounded corners=5pt, fit=(ingest)(harmonize)(pinn)(enkf)(router), inner sep=7pt, label={[font=\scriptsize\bfseries, text=jccblue]above:SPACEBORNE PIPELINE \& MONOLITHIC PHYSICS CORE}] {};
+    \node[draw=jccgreen!60, dashed, rounded corners=5pt, fit=(audit)(pmc)(agro)(civil)(cog), inner sep=7pt, yshift=-0.12cm, minimum height=1.65cm, label={[font=\scriptsize\bfseries, text=jccgreen]below:VERIFICATION CAMPAIGN \& DOWNSTREAM DOMAIN TRANSLATION}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{End-to-end development, physics-guided state estimation, and automated verification workflow of \textbf{THE MRIDANSH} (\texttt{AETHER-MRID1607X}).}
+\label{fig:workflow}
+\end{figure*}
+
+\section{System Architecture and Workflow Overview}
+An overview of the end-to-end processing and verification workflow is illustrated in Fig.~\ref{fig:workflow}. The architecture enforces strict separation between physical state inference and downstream decision translation via typed data contracts (\texttt{DomainInput}/\texttt{DomainOutput}), preventing uncalibrated neural latents from bypassing physical validation.
+
+\subsection{Vadose Zone Hydrodynamics and van Genuchten SWRC}
+Vertical unsaturated water flow in the soil column is governed by the mixed-form 1D Richards partial differential equation~\cite{richards1931capillary}:
+\begin{equation}
+    \frac{\partial \theta(\psi)}{\partial t} = \frac{\partial}{\partial z}\left[ K(\psi)\left(\frac{\partial \psi}{\partial z} + 1\right) \right] - S(z, t)
+    \label{eq:richards}
+\end{equation}
+where $\theta$ is volumetric water content ($\text{m}^3/\text{m}^3$), $\psi \le 0$ is matric pressure head ($\text{cm}$ or $\text{kPa}$), $K(\psi)$ is unsaturated hydraulic conductivity, $z$ is vertical elevation positive upward, and $S(z,t)$ is root water uptake.
+
+Hydraulic retention and conductivity are parameterized via the closed-form Mualem--van Genuchten equations~\cite{mualem1976new,vangenuchten1980closed}:
+\begin{equation}
+    S_e(\psi) = \frac{\theta(\psi) - \theta_r}{\theta_s - \theta_r} = \left[1 + (\alpha |\psi|)^n\right]^{-m}, \quad m = 1 - \frac{1}{n}
+    \label{eq:vg_swrc}
+\end{equation}
+\begin{equation}
+    K(S_e) = K_s \, S_e^{1/2} \left[ 1 - \left(1 - S_e^{1/m}\right)^m \right]^2
+    \label{eq:vg_cond}
+\end{equation}
+with $\alpha > 0$ and $n > 1$. Inspired by Ariane-5 floating-point resilience lessons, all suction and saturation tensors pass through differentiable clamping guardrails across extreme domains ($\psi \in [0, 10^{12}]$), guaranteeing $\theta \in [\theta_r, \theta_s]$ and zero \texttt{NaN}/\texttt{Inf} propagation.
+
+\subsection{Physics-Informed Neural Network (PINN) Surrogate}
+To achieve sub-millisecond per-pixel execution without sacrificing PDE conservation, a deep PINN surrogate $\hat{\theta}_\phi(z, t, \mathbf{x}_{\text{sat}})$ is trained across Latin Hypercube collocation coordinates via automatic differentiation~\cite{raissi2019physics}. The composite training objective balances data fidelity against the interior Richards mass-conservation residual $\mathcal{R}_\phi$:
+\begin{equation}
+    \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{data}} + \lambda_{\text{PDE}} \|\mathcal{R}_\phi(z,t)\|_2^2 + \lambda_{\text{BC}} \mathcal{L}_{\text{bounds}}
+    \label{eq:pinn_loss}
+\end{equation}
+where $\mathcal{R}_\phi = \partial_t \hat{\theta}_\phi - \partial_z q_\phi$ and $\mathcal{L}_{\text{bounds}}$ penalizes any boundary overshoot outside $[\theta_{\min}, \theta_{\max}]$. As shown in Fig.~\ref{fig:pinn_residuals}, enforcing $\mathcal{L}_{\text{PDE}}$ achieves over $70\%$ reduction in Richards PDE violation residuals compared to an unconstrained neural baseline.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figures/nb05_pinn_vs_unconstrained_residuals.png}
+    \caption{Comparative Richards PDE residual distributions confirming $>70\%$ physical violation reduction over an unconstrained neural baseline.}
+    \label{fig:pinn_residuals}
+\end{figure*}
+
+\subsection{Ensemble Kalman Filter (EnKF) and Conformal Bounds}
+When satellite observations $\mathbf{y}_t$ arrive, an ensemble of $N_{\text{ens}}$ physical state vectors $\mathbf{X}_t^f$ (comprising root-zone moisture, bulk density, and $K_{\text{sat}}$) is updated via the stochastic EnKF analysis equations~\cite{evensen2003ensemble}:
+\begin{equation}
+    \mathbf{K}_t = \mathbf{P}_t^f \mathbf{H}^T \left(\mathbf{H} \mathbf{P}_t^f \mathbf{H}^T + \mathbf{R}_t\right)^{-1}
+    \label{eq:kalman_gain}
+\end{equation}
+\begin{equation}
+    \mathbf{X}_t^a = \mathbf{X}_t^f + \mathbf{K}_t \left(\tilde{\mathbf{y}}_t - \mathbf{H}\mathbf{X}_t^f\right)
+    \label{eq:enkf_update}
+\end{equation}
+where $\mathbf{P}_t^f$ is the prior ensemble covariance, $\mathbf{H}$ is the observation operator, and $\mathbf{R}_t$ is the measurement noise covariance. Under optical cloud dropout, $\mathbf{R}_t$ automatically inflates optical uncertainty and shifts Kalman gain weight toward Sentinel-1 C-band SAR backscatter ($\sigma_{VV}^0, \sigma_{VH}^0$).
+
+To establish distribution-free uncertainty intervals, ensemble standard deviation $\sigma_i$ is calibrated via split-conformal prediction~\cite{vovk2005algorithmic,romano2019conformalized} using normalized nonconformity scores $s_i = |\theta_i - \hat{\theta}_i| / \sigma_i$. Given empirical quantile $\hat{q} = \hat{q}_{1-\alpha}$, the certified prediction interval is physically bounded:
+\begin{equation}
+    \mathcal{C}_{1-\alpha}(\mathbf{x}_i) = \left[\max(\theta_{\min}, \hat{\theta}_i - \hat{q}\sigma_i),\; \min(\theta_{\max}, \hat{\theta}_i + \hat{q}\sigma_i)\right].
+    \label{eq:conformal}
+\end{equation}
+Empirical quantile calibration and decile error monotonicity ($r = -0.9150$) are verified in Fig.~\ref{fig:conformal_cal}, confirming that high-confidence predictions consistently yield lower moisture estimation error.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/nb07_reliability_calibration.png}
+    \caption{Empirical split-conformal quantile calibration curve ($90.04\%$ achieved at $90\%$ nominal coverage) and decile error monotonicity ($r = -0.9150$).}
+    \label{fig:conformal_cal}
+\end{figure*}
+
+\subsection{Precision Agronomy and Civil Terramechanics Translators}
+\textbf{Agronomy Translator:} Assimilated root-zone moisture $\theta_{\text{rz}}$ is mapped to FAO-56 dual crop coefficients ($K_c = K_{cb} + K_e$)~\cite{allen1998crop}, Total Available Water ($\text{TAW}$), and Readily Available Water ($\text{RAW}$). Root-zone depletion $D_r$ determines the transpiration reduction factor $K_s \in [0, 1]$ and Crop Water Stress Index ($\text{CWSI}$), strictly enforcing the complementary identity:
+\begin{equation}
+    K_s + \text{CWSI} \equiv 1.000000 \pm 10^{-6}.
+    \label{eq:cwsi_identity}
+\end{equation}
+Variable-Rate Irrigation (VRI) prescriptions $[I_{\min}, I_{\text{nom}}, I_{\max}]$ propagate $2\sigma$ conformal intervals to eliminate both drought stress and root-zone hypoxia. A pure-NumPy Jordan ray-casting extractor computes geodesic farmer field areas and volumetric irrigation totals in $< 0.8\text{ ms}$ per polygon.
+
+\textbf{Civil Terramechanics Translator:} Unsaturated matric suction $\psi$ is coupled with Lu--Likos suction stress~\cite{lu2006suction} to evaluate apparent cohesion $c_{\text{app}}$ and effective shear strength. Ultimate and allowable bearing capacities ($q_{\text{ult}}, q_{\text{allow}} = q_{\text{ult}}/\text{FS}$, Eurocode~7 $\text{FS}=3.0$) follow the Meyerhof--Hansen formulation~\cite{meyerhof1963some,cen2004eurocode7}. Heavy tractor mobility ($45\text{ kN}$ nominal axle load) is governed by Bekker pressure-sinkage terramechanics~\cite{bekker1969introduction}:
+\begin{equation}
+    z_{\text{rut}} = \left( \frac{p_{\text{ground}}}{\frac{k_c}{b} + k_\phi} \right)^{1/n_B}
+    \label{eq:bekker}
+\end{equation}
+where $b$ is tire width and $k_c, k_\phi, n_B$ are moisture-dependent sinkage moduli. Any cell exceeding $z_{\text{rut}} > 25.0\text{ cm}$ or falling below $\text{FS} < 1.30$ raises a mandatory \texttt{IMMOBILIZATION\_BEACHED} lockout. Infinite-slope stability $\text{FS}_{\text{slope}}$ couples DEM slope $\beta$ with pore-water saturation to flag planar landslides ($\text{FS}_{\text{slope}} < 1.0$).
+
+\subsection{Automated Century Verification and Provenance Locking}
+All subsystems are wired into a single automated verification harness (\texttt{run\_full\_system\_test\_audit.py}) enforcing zero regressions across $63$ test files ($426$ formal contracts) and serializing SHA-256 provenance digests across checkpoints, tensors, and $10\text{ m}$ production COGs.
+
+\section{Level of Verification Compliance}
+Similar to lean DO-178C/DO-331 adaptations for experimental aerospace systems~\cite{rtca2011do178c,rtca2011do331}, \texttt{THE MRIDANSH} separates fully automated deterministic verification (\textbf{F}) from manual operational checks (\textbf{P}) and non-applicable certification authority liaison (\textbf{NA}), as mapped in Fig.~\ref{fig:compliance_grid}:
+\begin{itemize}
+    \item \textbf{Full Compliance (F):} Shape and CRS invariants, Ariane-5 extreme float guards, Richards PDE mass conservation, autograd derivative fidelity, EnKF variance squashing, sub-millisecond latency SLAs, cloud-dropout failover, domain safety factors, and SHA-256 provenance locks are $100\%$ automated and enforced on every build.
+    \item \textbf{Partial Compliance (P):} Interactive Streamlit/Mapbox GIS viewport visual rendering undergoes automated API/renderer checks alongside manual operator visual inspection.
+    \item \textbf{Not Applicable (NA):} Airborne hardware-in-the-loop (HIL) avionics bus tests and formal civil aviation authority certification liaison do not apply to ground-based Earth observation software.
+\end{itemize}
+
+\section{Case Study: Coastal Odisha Campaign and PMC-1000}
+To validate operational readiness, \texttt{THE MRIDANSH} was evaluated across (1) the Balasore/Bhadrak coastal Odisha spaceborne campaign (\texttt{EPSG:32645}, $10\text{ m}$ GSD), (2) the $63$-suite Master Century Audit, and (3) the $1,000$-trial Planetary Monte Carlo stress campaign (\texttt{PMC-1000}).
+
+\subsection{Master Century Audit and Core Physics Verification}
+Executed on November 14, 2026, the Master Century Audit passed \textbf{63 / 63 test suites} and \textbf{426 / 426 formal contracts} ($100.0\%$ pass rate, $0$ failures, $0$ skipped) in $240.07\text{ s}$ total wall-clock time (Table~\ref{tab:century_audit}).
+
+\begin{table}[!t]
+\centering
+\caption{Master Full-Project Verification Audit Summary (\texttt{v1.0.0-TRL7-OPERATIONAL})}
+\label{tab:century_audit}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Engineering Domain} & \textbf{Suites} & \textbf{Passed} & \textbf{Failed} & \textbf{Compliance} \\
+\midrule
+1. Core Engine \& Physics & 20 & 20 & 0 & 100.0\% \\
+2. Agronomy \& Civil Translators & 9 & 9 & 0 & 100.0\% \\
+3. Data Pipeline \& Ingestion & 7 & 7 & 0 & 100.0\% \\
+4. GIS Viewports \& Dashboard & 8 & 8 & 0 & 100.0\% \\
+5. Notebook Dossiers (01--12) & 12 & 12 & 0 & 100.0\% \\
+6. Grand System Integration & 7 & 7 & 0 & 100.0\% \\
+\midrule
+\textbf{Total Master Audit (426 Tests)} & \textbf{63} & \textbf{63} & \textbf{0} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Core unit and freeze verification contracts established the following empirical bounds:
+\begin{itemize}
+    \item \textbf{Van Genuchten Autograd Fidelity:} Maximum error between PyTorch autograd $\partial\theta/\partial\psi$ and analytical specific moisture capacity $C(\psi)$ was $4.66 \times 10^{-10}$, with $0$ \texttt{NaN}/\texttt{Inf} values across suctions $[0, 10^{12}]$.
+    \item \textbf{Richards PINN Residual:} Certified checkpoint PDE loss achieved $1.9156 \times 10^{-7}$, with interior mean absolute residual $3.9728 \times 10^{-4}\text{ m}^3/\text{m}^3$ and RMS error $5.0640 \times 10^{-4}\text{ m}^3/\text{m}^3$ (contract $\le 1.00 \times 10^{-3}\text{ m}^3/\text{m}^3$).
+    \item \textbf{EnKF Variance Squashing:} Satellite assimilation reduced moisture variance from $0.001354$ to $0.000451$ ($-66.73\%$ reduction, contract $\le -60.0\%$), propagating physically consistent cross-variable Kalman gains to bulk density ($K = -0.4847$) and $K_{\text{sat}}$ ($K = +2.0554$).
+    \item \textbf{Conformal Coverage:} Across $N = 2,500$ calibration samples at $90\%$ nominal level, empirical coverage reached $90.04\%$ ($\hat{q} = 1.6752$, mean interval width $0.1441\text{ m}^3/\text{m}^3$) with decile error correlation $r = -0.9150$ (high-confidence MAE $0.0297$ vs.\ low-confidence MAE $0.0497\text{ m}^3/\text{m}^3$).
+    \item \textbf{Sub-Millisecond Latency:} Monolithic inference over a $64 \times 64$ ($4,096$-pixel) scene averaged $23.74\text{ ms}$ ($0.005796\text{ ms/pixel} \ll 1.0\text{ ms/pixel}$ SLA).
+\end{itemize}
+
+\subsection{Multi-Regime Generalization and Incremental Ablation}
+Table~\ref{tab:regime_benchmark} compares \texttt{THE MRIDANSH} against a naive optical baseline across five OSSE Level-2 generalization regimes. While naive optical regression collapses to negative $R^2$ under topographic extremes, climate shifts, and radiometric noise, our physics-guided engine cuts RMSE by $74.3\%$--$80.6\%$ and sustains $R^2 \ge 0.7891$. To isolate individual module contributions, an 8-stage incremental ablation (Configurations A--H) was executed (Fig.~\ref{fig:ablation_waterfall}), quantifying the marginal $\Delta\text{RMSE}$ gain of SAR fusion, spatial GCNs, temporal ConvLSTM, Richards PINN constraints, and EnKF assimilation.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/nb10_ablation_waterfall.png}
+    \caption{Eight-stage incremental ablation waterfall isolating the marginal $\Delta\text{RMSE}$ contribution of each architectural component.}
+    \label{fig:ablation_waterfall}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Multi-Regime Generalization Benchmark vs.\ Naive Optical Baseline}
+\label{tab:regime_benchmark}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Regime} & \textbf{MRIDANSH} & \textbf{MRIDANSH} & \textbf{Optical} & \textbf{Optical} & \textbf{RMSE} \\
+ & \textbf{RMSE ($\text{m}^3/\text{m}^3$)} & \textbf{$R^2$} & \textbf{RMSE} & \textbf{$R^2$} & \textbf{Red.} \\
+\midrule
+1. In-Distribution & \textbf{0.00319} & \textbf{0.9725} & 0.01644 & 0.2695 & 80.6\% \\
+2. Spatial Holdout & \textbf{0.00448} & \textbf{0.9534} & 0.02111 & -0.0357 & 78.8\% \\
+3. Topo.\ Extremes & \textbf{0.00508} & \textbf{0.8809} & 0.01979 & -0.8089 & 74.3\% \\
+4. Climate Shift & \textbf{0.00531} & \textbf{0.8415} & 0.02241 & -1.1432 & 76.3\% \\
+5. Radiometric Noise & \textbf{0.00574} & \textbf{0.7891} & 0.02389 & -1.3501 & 76.0\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{1,000-Trial Planetary Monte Carlo Campaign (PMC-1000)}
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figures/figure_1_enkf_covariance_stability.pdf}
+    \caption{Ensemble Kalman Filter covariance conditioning across 1,000 stress trials. Under $50\%$ optical cloud dropout (Q3), $\kappa(\mathbf{P})$ peaks at $1709.03 \ll 10^6$ ($585.1\times$ safety margin) with $\lambda_{\min} = 9.7 \times 10^{-5} > 10^{-9}$.}
+    \label{fig:enkf_stability}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figures/figure_2_vadose_trajectory_fancharts.pdf}
+    \caption{Vadose hydrodynamic trajectory fan charts contrasting Q1 hyper-arid desiccation ($\bar{\theta}_{\text{final}} = 0.1667\text{ m}^3/\text{m}^3$) against Q2 monsoon deluge ($\bar{\theta}_{\text{final}} = 0.4160\text{ m}^3/\text{m}^3$, $80.0\%$ saturation ceiling hits at $\theta_{\text{sat}} = 0.45$).}
+    \label{fig:vadose_fancharts}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figures/figure_3_terramechanics_disaster_envelopes.pdf}
+    \caption{Terramechanics disaster envelopes across Q2 slope slip and Q4 coastal clay liquefaction. All $250/250$ Q4 trials ($\bar{z}_{\text{rut}} = 34.94\text{ cm} > 25.0\text{ cm}$ ceiling) trigger \texttt{IMMOBILIZATION\_BEACHED}, while Q2 captures 6 planar landslide triggers ($\text{FS}_{\min} = 0.87 < 1.0$).}
+    \label{fig:terramechanics}
+\end{figure*}
+
+All $1,000/1,000$ trials in \texttt{PMC-1000} passed ($100.0\%$ qualification) in $1.162\text{ s}$ total wall-clock time ($1.16\text{ ms/trial}$), sealed under SHA-256 digest \texttt{2cad3c797a3e...936305} (Table~\ref{tab:pmc1000}):
+\begin{itemize}
+    \item \textbf{Q1 (Hyper-Arid Drought, Seed 16071):} $250/250$ trials exhibit monotonic drying ($\bar{\theta}_{\text{final}} = 0.1667 \pm 0.0178\text{ m}^3/\text{m}^3$, $\overline{\text{CWSI}} = 0.4276$) with zero clamping violations and $0.000000\text{ m}^3/\text{m}^3$ mass drift (Fig.~\ref{fig:vadose_fancharts}A).
+    \item \textbf{Q2 (Monsoon Deluge, Seed 16072):} $250/250$ trials reach realistic saturation ($\bar{\theta}_{\text{final}} = 0.4160\text{ m}^3/\text{m}^3$, $80.0\%$ porosity ceiling hits at $\theta_{\text{sat}} = 0.45$, Fig.~\ref{fig:vadose_fancharts}B) and trigger $6$ planar landslide alarms ($\text{FS}_{\min} = 0.87 < 1.0$).
+    \item \textbf{Q3 (SAR Noise \& Dropout, Seed 16073):} Under $50.0\%$ optical cloud dropout ($125/250$ trials) and $66$ wetting-surge SAR anomalies, EnKF condition number peaks at $\kappa_{\max} = 1709.03 \ll 10^6$ ($585.1\times$ safety margin, Fig.~\ref{fig:enkf_stability}) with $\lambda_{\min} = 9.7 \times 10^{-5} > 10^{-9}$.
+    \item \textbf{Q4 (Coastal Liquefaction, Seed 16074):} Under $35$--$55\text{ kN}$ ($45\text{ kN}$ nominal) tractor loads on saturated clay ($\bar{\theta} = 0.3995$), mean Bekker rut sinkage reaches $34.94\text{ cm}$ ($> 25.0\text{ cm}$ ceiling), issuing $250/250$ ($100.0\%$) \texttt{IMMOBILIZATION\_BEACHED} lockouts (Fig.~\ref{fig:terramechanics}).
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{1,000-Trial Planetary Monte Carlo Stress Campaign (\texttt{PMC-1000}) Telemetry}
+\label{tab:pmc1000}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Quadrant (250 Trials)} & \textbf{Pass} & \textbf{Wall Time} & \textbf{Max $\kappa(\mathbf{P})$} & \textbf{Max Mass Drift} \\
+\midrule
+Q1: Hyper-Arid Drought & 100\% & 0.408 s & 2.75 & $0.000000\text{ m}^3/\text{m}^3$ \\
+Q2: Monsoon Deluge & 100\% & 0.222 s & 2.66 & $0.000000\text{ m}^3/\text{m}^3$ \\
+Q3: SAR Noise / Dropout & 100\% & 0.326 s & 1709.03 & $0.000000\text{ m}^3/\text{m}^3$ \\
+Q4: Mud Liquefaction & 100\% & 0.206 s & --- & $0.000000\text{ m}^3/\text{m}^3$ \\
+\midrule
+\textbf{Total Campaign (1,000)} & \textbf{100\%} & \textbf{1.162 s} & \textbf{1709.03} & \textbf{$0.000000\text{ m}^3/\text{m}^3$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+In coupled agro-civil field benchmarks (Table~\ref{tab:agro_civil}), precision VRI prescribes $1,212,391\text{ L}$ versus $36,521,212\text{ L}$ uniform flood irrigation ($+96.68\%$ net water savings), while optimal $12.0\text{ mm}$ pre-soak scheduling limits tractor puddling sinkage to $1.5\text{ cm}$ compared to $18.9\text{ cm}$ under uncontrolled flooding.
+
+\begin{table}[!t]
+\centering
+\caption{Coupled Agronomy VRI and Civil Terramechanics Operational Benchmarks}
+\label{tab:agro_civil}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Operational Metric} & \textbf{Measured Value} & \textbf{Baseline / Invariant} \\
+\midrule
+Precision VRI Water Volume & \textbf{1,212,391 L} & 36,521,212 L (Flood) \\
+Net Irrigation Conservation & \textbf{+96.68\%} & vs.\ Uniform Flood \\
+Stress Complementarity ($K_s+\text{CWSI}$) & \textbf{1.000000} & $\pm 10^{-6}$ Tolerance \\
+Allowable Bearing Capacity ($q_{\text{allow}}$) & \textbf{613.8 kPa} & Eurocode 7 ($\text{FS}=3.0$) \\
+Optimal Puddling Sinkage ($z_{\text{rut}}$) & \textbf{1.5 cm} & 18.9 cm (Flooded) \\
+Zonal Polygon Ray-Casting & \textbf{$< 0.8$ ms} & $< 2.0$ ms Interactive SLA \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Physical Limitations and Future Work}
+To uphold DO-178C scientific transparency, four physical boundaries of the current \texttt{v1.0.0} baseline are documented:
+\begin{enumerate}
+    \item \textbf{C-Band Radar Skin Depth ($0$--$5\text{ cm}$):} Sentinel-1 C-band backscatter directly interrogates only the top $0$--$5\text{ cm}$ dielectric skin layer; deeper root-zone moisture ($5$--$100\text{ cm}$) relies on Richards PDE assimilation in the EnKF.
+    \item \textbf{Monsoon Optical Blackout Variance ($+7.17\%$):} During $100\%$ optical cloud occlusion, fallback to microwave SAR alone incurs a $+7.17\%$ RMSE increase relative to clear-sky fusion, bounded within the widened $2\sigma$ conformal envelope ($\pm 0.0130 \to \pm 0.0192\text{ m}^3/\text{m}^3$).
+    \item \textbf{Steep Slope Radar Layover ($\beta > 35^\circ$):} Side-looking SAR geometry exhibits foreshortening and layover in steep mountainous relief, requiring SRTM DEM radiometric terrain correction.
+    \item \textbf{Hypersaline Dielectric Anomalies ($\text{EC} > 8\text{ dS/m}$):} Coastal estuarine soils with extreme salinity elevate imaginary dielectric permittivity $\varepsilon''$, requiring localized pedotransfer offsets.
+\end{enumerate}
+
+In future work, Horizon~1 (2027) will ingest ISRO--NASA NISAR L-band ($24\text{ cm}$) and S-band ($9.3\text{ cm}$) SweepSAR polarimetry to penetrate dense paddy canopies ($10$--$30\text{ cm}$ depth). Horizon~2 will deploy solar-powered LoRaWAN Frequency Domain Reflectometry (FDR) ground probes for dynamic EnKF noise-covariance ($\mathbf{R}_t$) tuning, followed by pan-Bharat pedotransfer calibration across Vertisols and Indo-Gangetic alluvium (Horizon~3) and INT8 quantized edge-AI firmware for autonomous solar irrigation valves (Horizon~4).
+
+\section{Conclusions}
+This paper presented \textbf{THE MRIDANSH} (\texttt{AETHER-MRID1607X}), a physics-guided spaceborne Earth observation digital twin engineered under lean DO-178C Level-A software assurance principles. By unifying nonlinear Richards vadose hydrodynamics, van Genuchten retention physics, PINN surrogates, Bayesian EnKF assimilation, and split-conformal uncertainty within a single $10\text{ m}$ UTM pipeline, the system bridges the gap between shallow C-band SAR telemetry and actionable agronomic and geotechnical decisions. Verified across $63$ test suites ($426/426$ contracts passed) and $1,000$ Planetary Monte Carlo stress trials with zero mass-conservation drift, the operational baseline provides a reproducible, freely accessible technological shield for smallholder farmers.
+
+\FloatBarrier
+
+\section*{Data Availability and Acknowledgments}
+Source code, verification harnesses, $10\text{ m}$ GeoTIFF manifests, and serialized \texttt{PMC-1000} telemetry are archived at \url{https://github.com/GOURGOPAL618/THE_MRIDANSH} under the \texttt{JSTIRPL-v1.0} license. This work is dedicated with profound reverence to Mahaprabhu Shri Jagannath. The author acknowledges open Earth observation datasets from ESA (Copernicus Sentinel-1/2), ISRO (Bhuvan), NASA/USGS (Landsat-9, SRTM), and ECMWF (ERA5).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -14,8 +14,10 @@ abstract: >-
 authors:
   - family-names: "Mohapatra"
     given-names: "Gouragopal"
-    affiliation: "Jagannath Command Center (JCC) - Campus 2 (RS-SDA Division), Balasore / Bhadrak, Odisha, Bharat"
+    affiliation: "Independent Researcher, Jagannath Command Center (CAMPUS 2 - RS-SDA Division), Balasore, Odisha, India"
     email: "ggmohapatra.info.2007@gmail.com"
+    orcid: "https://orcid.org/0009-0004-5455-4591"
+doi: "10.5281/zenodo.24787003"
 version: "1.0.0-TRL7-OPERATIONAL"
 date-released: "2026-11-14"
 license-url: "https://github.com/GOURGOPAL618/THE_MRIDANSH/blob/main/LICENSE.md"
@@ -50,15 +52,15 @@ preferred-citation:
   authors:
     - family-names: "Mohapatra"
       given-names: "Gouragopal"
-      affiliation: "Jagannath Command Center (JCC) - Campus 2 (RS-SDA Division), Balasore / Bhadrak, Odisha, Bharat"
+      affiliation: "Independent Researcher, Jagannath Command Center (CAMPUS 2 - RS-SDA Division), Balasore, Odisha, India"
+      orcid: "https://orcid.org/0009-0004-5455-4591"
   title: "THE MRIDANSH: A Physics-Guided Earth Observation Digital Twin for Vadose Zone Hydrodynamics and Terramechanics"
-  journal: "Jagannath Command Center Spaceborne Research Monograph Series"
+  journal: "Zenodo Preprint (Jagannath Command Center Spaceborne Research Series)"
   year: 2026
-  month: 11
-  volume: "1"
-  issue: "TRL-7"
-  pages: "1-1268"
-  url: "https://github.com/GOURGOPAL618/THE_MRIDANSH"
+  month: 12
+  pages: "1-7"
+  doi: "10.5281/zenodo.24787003"
+  url: "https://zenodo.org/records/24787003"
   institution:
-    name: "Jagannath Command Center (JCC) - Campus 2 (RS-SDA Division)"
-    address: "Balasore / Bhadrak Border Sanctum, Odisha, Bharat"
+    name: "Jagannath Command Center (CAMPUS 2 - RS-SDA Division)"
+    address: "Balasore, Odisha, India"

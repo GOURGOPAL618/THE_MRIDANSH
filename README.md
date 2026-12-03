@@ -50,9 +50,10 @@
 <!-- CLUSTER 5: SOVEREIGN CHARTER, ANTI-PIRACY EMBARGO & KISAN PUBLIC BENEFIT                 -->
 <!-- ========================================================================================= -->
 <a href="LICENSE.md"><img height="28" src="https://img.shields.io/badge/SOVEREIGN%20LICENSE-JSTIRPL--v1.0-00ffab?style=for-the-badge&logo=open-source-initiative&logoColor=00ffab&labelColor=050814"/></a>
+<a href="https://doi.org/10.5281/zenodo.24787003"><img height="28" src="https://img.shields.io/badge/PUBLISHED%20DOI-10.5281%2Fzenodo.24787003-00f2fe?style=for-the-badge&logo=zenodo&logoColor=00f2fe&labelColor=050814"/></a>
+<a href="https://orcid.org/0009-0004-5455-4591"><img height="28" src="https://img.shields.io/badge/ORCID-0009--0004--5455--4591-a6ce39?style=for-the-badge&logo=orcid&logoColor=a6ce39&labelColor=050814"/></a>
 <a href="LICENSE.md#-section-2-permitted-uses-benevolent-sovereign-grants"><img height="28" src="https://img.shields.io/badge/GRASSROOTS%20MANDATE-100%25%20FREE%20FOR%20KISAN-ffb700?style=for-the-badge&logo=target&logoColor=ffb700&labelColor=050814"/></a>
 <a href="LICENSE.md#-section-3-strict-prohibitions--absolute-restrictions"><img height="28" src="https://img.shields.io/badge/COMMERCIAL%20SAAS%20PIRACY-CRIMINALLY%20PROHIBITED-ff0044?style=for-the-badge&logo=ban&logoColor=ff0044&labelColor=050814"/></a>
-<a href="LICENSE.md#-section-6-governing-law-sovereign-jurisdiction--venue"><img height="28" src="https://img.shields.io/badge/LEGAL%20VENUE-HIGH%20COURT%20OF%20ORISSA%2C%20BHARAT-00f2fe?style=for-the-badge&logo=target&logoColor=00f2fe&labelColor=050814"/></a>
 
 <br/><br/>
 
