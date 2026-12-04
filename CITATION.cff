@@ -55,12 +55,19 @@ preferred-citation:
       affiliation: "Independent Researcher, Jagannath Command Center (CAMPUS 2 - RS-SDA Division), Balasore, Odisha, India"
       orcid: "https://orcid.org/0009-0004-5455-4591"
   title: "THE MRIDANSH: A Physics-Guided Earth Observation Digital Twin for Vadose Zone Hydrodynamics and Terramechanics"
-  journal: "Zenodo Preprint (Jagannath Command Center Spaceborne Research Series)"
+  journal: "EarthArXiv (California Digital Library) & Zenodo Preprint"
   year: 2026
   month: 12
   pages: "1-7"
-  doi: "10.5281/zenodo.24787003"
-  url: "https://zenodo.org/records/24787003"
+  doi: "10.31223/X5X83P"
+  url: "https://doi.org/10.31223/X5X83P"
+  identifiers:
+    - type: doi
+      value: "10.31223/X5X83P"
+      description: "EarthArXiv Preprint DOI"
+    - type: doi
+      value: "10.5281/zenodo.24787003"
+      description: "Zenodo Archive DOI"
   institution:
     name: "Jagannath Command Center (CAMPUS 2 - RS-SDA Division)"
     address: "Balasore, Odisha, India"

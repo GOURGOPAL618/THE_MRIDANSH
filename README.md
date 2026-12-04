@@ -50,10 +50,10 @@
 <!-- CLUSTER 5: SOVEREIGN CHARTER, ANTI-PIRACY EMBARGO & KISAN PUBLIC BENEFIT                 -->
 <!-- ========================================================================================= -->
 <a href="LICENSE.md"><img height="28" src="https://img.shields.io/badge/SOVEREIGN%20LICENSE-JSTIRPL--v1.0-00ffab?style=for-the-badge&logo=open-source-initiative&logoColor=00ffab&labelColor=050814"/></a>
-<a href="https://doi.org/10.5281/zenodo.24787003"><img height="28" src="https://img.shields.io/badge/PUBLISHED%20DOI-10.5281%2Fzenodo.24787003-00f2fe?style=for-the-badge&logo=zenodo&logoColor=00f2fe&labelColor=050814"/></a>
 <a href="https://orcid.org/0009-0004-5455-4591"><img height="28" src="https://img.shields.io/badge/ORCID-0009--0004--5455--4591-a6ce39?style=for-the-badge&logo=orcid&logoColor=a6ce39&labelColor=050814"/></a>
 <a href="LICENSE.md#-section-2-permitted-uses-benevolent-sovereign-grants"><img height="28" src="https://img.shields.io/badge/GRASSROOTS%20MANDATE-100%25%20FREE%20FOR%20KISAN-ffb700?style=for-the-badge&logo=target&logoColor=ffb700&labelColor=050814"/></a>
 <a href="LICENSE.md#-section-3-strict-prohibitions--absolute-restrictions"><img height="28" src="https://img.shields.io/badge/COMMERCIAL%20SAAS%20PIRACY-CRIMINALLY%20PROHIBITED-ff0044?style=for-the-badge&logo=ban&logoColor=ff0044&labelColor=050814"/></a>
+<a href="LICENSE.md#-section-6-governing-law-sovereign-jurisdiction--venue"><img height="28" src="https://img.shields.io/badge/LEGAL%20VENUE-HIGH%20COURT%20OF%20ORISSA%2C%20BHARAT-00f2fe?style=for-the-badge&logo=target&logoColor=00f2fe&labelColor=050814"/></a>
 
 <br/><br/>
 
@@ -61,12 +61,28 @@
 ╔════════════════════════════════════════════════════════════════════════════════════════════╗
 ║             >>> TACTICAL DEFENSE HUD • JCC CAMPUS 2 (RS-SDA DIVISION) <<<                  ║
 ║   FLIGHT CERTIFIED: RTCA DO-178C LEVEL-A • EUROCODE 7 • ISO/SAE 21434 CYBERDEFENSE         ║
-║   STATE: 100.0% ZERO-DEFECT COMPLIANCE • 63/63 TEST SUITES • 426/426 FORMAL CONTRACTS     ║
-║   FLIGHT LOCK TARGET: 14 NOVEMBER 2026 @ 18:18:00 IST • AETHER-MRID1607X FROZEN           ║
+║   STATE: 100.0% ZERO-DEFECT COMPLIANCE • 63/63 TEST SUITES • 426/426 FORMAL CONTRACTS      ║
+║   FLIGHT LOCK TARGET: 14 NOVEMBER 2026 @ 18:18:00 IST • AETHER-MRID1607X FROZEN            ║
 ╚════════════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
 **🌐 Official Production Sanctum:** [the-mridansh-official-website.vercel.app](https://the-mridansh-official-website.vercel.app/)
+
+<br/>
+
+---
+
+### 📄 OFFICIAL SCIENTIFIC PUBLICATIONS & PERMANENT DOIs
+
+<a href="https://doi.org/10.31223/X5X83P"><img height="46" src="https://img.shields.io/badge/EARTHARXIV%20PREPRINT%20DOI-10.31223%2FX5X83P-00f2fe?style=for-the-badge&logo=earth&logoColor=00f2fe&labelColor=050814"/></a>
+&nbsp;&nbsp;
+<a href="https://doi.org/10.5281/zenodo.24787003"><img height="46" src="https://img.shields.io/badge/ZENODO%20ARCHIVE%20DOI-10.5281%2Fzenodo.24787003-ff007f?style=for-the-badge&logo=zenodo&logoColor=ff007f&labelColor=050814"/></a>
+
+<br/><br/>
+
+<a href="https://orcid.org/0009-0004-5455-4591"><img height="40" src="https://img.shields.io/badge/ORCID%20RESEARCHER%20ID-0009--0004--5455--4591-a6ce39?style=for-the-badge&logo=orcid&logoColor=a6ce39&labelColor=050814"/></a>
+&nbsp;&nbsp;
+<a href="8_docs/14_ieee_research_paper/"><img height="40" src="https://img.shields.io/badge/IEEE%20CONFERENCE%20MANUSCRIPT-LATEX%20SOURCE%20%26%20FIGURES-7f00ff?style=for-the-badge&logo=latex&logoColor=7f00ff&labelColor=050814"/></a>
 
 </div>
 
